@@ -1,48 +1,20 @@
-﻿GET /api/books => 200
-[
-    {
-        "id":  "03dcf1fe-1f49-4686-9d94-558e5bc86245",
-        "title":  "Кобзар",
-        "isbn":  "978-966-03-0001-1",
-        "pageCount":  320,
-        "publicationYear":  1840,
-        "price":  260.0,
-        "availableCopies":  4,
-        "authorId":  "dcec6718-2a8a-41bc-8627-b164000ddc8c"
-    },
-    {
-        "id":  "4edebd18-13ce-440c-9774-ca4c93b0541a",
-        "title":  "Гайдамаки",
-        "isbn":  "978-966-03-0004-2",
-        "pageCount":  210,
-        "publicationYear":  1841,
-        "price":  190.0,
-        "availableCopies":  2,
-        "authorId":  "dcec6718-2a8a-41bc-8627-b164000ddc8c"
-    }
-]
-GET /api/books/{missing} => 404
-GET /api/authors => 200
-{
-    "id":  "dcec6718-2a8a-41bc-8627-b164000ddc8c",
-    "firstName":  "Тарас",
-    "lastName":  "Шевченко",
-    "country":  "Україна",
-    "publishedBooksCount":  2
-}
-POST /api/books => 201
-{"id":"3c102cd6-56db-4165-bbcf-5de328aa7a05","title":"Intermezzo","isbn":"978-966-03-0777-7","pageCount":160,"publicationYear":1908,"price":175,"availableCopies":2,"authorId":"dcec6718-2a8a-41bc-8627-b164000ddc8c"}
-PUT /api/books/{id} => 204
-GET /api/books?page=1&amount=1 => 200
-{
-    "id":  "3c102cd6-56db-4165-bbcf-5de328aa7a05",
-    "title":  "Intermezzo",
-    "isbn":  "978-966-03-0777-7",
-    "pageCount":  160,
-    "publicationYear":  1908,
-    "price":  185.0,
-    "availableCopies":  2,
-    "authorId":  "dcec6718-2a8a-41bc-8627-b164000ddc8c"
-}
-DELETE /api/books/{id} => 204
-GET deleted book => 404
+﻿GET /api/books without token => 200
+POST /api/auth/register => 201
+{"id":"a30fe51d-7d86-4922-b3d2-1a10f821f19d","email":"report.reader@library.local","fullName":"Report Reader","role":"Reader"}
+POST /api/auth/login reader => 200, roles=Reader
+POST /api/auth/login librarian => 200, roles=Librarian
+POST /api/auth/login admin => 200, roles=Admin
+POST /api/auth/login wrong password => 401
+POST /api/books anonymous => 401
+POST /api/books as Reader => 403
+POST /api/books as Librarian => 201
+{"id":"a8515fcb-8e7f-436e-9285-2f78d0fb7264","title":"Auth Book","isbn":"978-966-03-0888-8","pageCount":120,"publicationYear":2021,"price":150,"availableCopies":2,"authorId":"dcec6718-2a8a-41bc-8627-b164000ddc8c"}
+POST /api/loans anonymous => 401
+POST /api/loans as Reader => 201
+{"id":"d982d9ec-1aa4-475f-bba7-92b2b7f25e8f","readerId":"6f3ee695-84de-415c-94bb-0df316d2ebb7","bookId":"03dcf1fe-1f49-4686-9d94-558e5bc86245","borrowedAt":"2026-12-21T10:50:59.9083566Z"}
+GET /api/loans as Reader => 403
+GET /api/loans as Librarian => 200
+POST /api/authors as Librarian => 403
+POST /api/authors as Admin => 201
+{"id":"fbcbd2c8-6ef8-4d50-8337-837498e1cdcf","firstName":"Lesya","lastName":"Ukrainka","country":"Ukraine","publishedBooksCount":4}
+DELETE /api/books as Librarian => 204

@@ -1,9 +1,10 @@
 using Library.Infrastructure.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace Library.Infrastructure.Data;
 
-public class LibraryContext : DbContext
+public class LibraryContext : IdentityDbContext<ApplicationUser>
 {
     public LibraryContext(DbContextOptions<LibraryContext> options)
         : base(options)
@@ -21,6 +22,8 @@ public class LibraryContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder);
+
         modelBuilder.Entity<PersonModel>(entity =>
         {
             entity.ToTable("Persons");
