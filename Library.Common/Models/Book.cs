@@ -39,4 +39,17 @@ public class Book : IEntity
     {
         return $"{Title} ({PublicationYear}), {PageCount} стор., {Price:0.00} грн";
     }
+
+    // статичний метод
+    public static Book CreateNew()
+    {
+        var random = Random.Shared;
+        return new Book(
+            $"Книга-{random.Next(1000, 9999)}",
+            $"978-966-{random.Next(10, 99)}-{random.Next(1000, 9999)}-{random.Next(0, 9)}",
+            random.Next(80, 900),
+            random.Next(1900, 2026),
+            random.Next(50, 950),
+            random.Next(1, 12));
+    }
 }

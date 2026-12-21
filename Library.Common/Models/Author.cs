@@ -29,4 +29,19 @@ public class Author : IEntity
     {
         return $"{FirstName} {LastName}";
     }
+
+    // статичний метод
+    public static Author CreateNew()
+    {
+        var random = Random.Shared;
+        string[] firstNames = ["Іван", "Оксана", "Марія", "Андрій", "Софія", "Петро"];
+        string[] lastNames = ["Коваленко", "Шевченко", "Бондар", "Ткаченко", "Мельник"];
+        string[] countries = ["Україна", "Польща", "Німеччина", "Франція"];
+
+        return new Author(
+            firstNames[random.Next(firstNames.Length)],
+            lastNames[random.Next(lastNames.Length)],
+            countries[random.Next(countries.Length)],
+            random.Next(1, 25));
+    }
 }

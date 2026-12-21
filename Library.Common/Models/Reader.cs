@@ -47,4 +47,19 @@ public class Reader : Person
             BorrowedBooksCount--;
         }
     }
+
+    // статичний метод
+    public static Reader CreateNew()
+    {
+        var random = Random.Shared;
+        string[] firstNames = ["Валерія", "Ірина", "Назар", "Дарина", "Олег"];
+        string[] lastNames = ["Шкаревська", "Лисенко", "Кравченко", "Савченко"];
+
+        return new Reader(
+            firstNames[random.Next(firstNames.Length)],
+            lastNames[random.Next(lastNames.Length)],
+            new DateTime(random.Next(1980, 2008), random.Next(1, 13), random.Next(1, 28)),
+            $"LIB-{random.Next(1000, 9999)}",
+            $"reader{random.Next(1000, 9999)}@library.local");
+    }
 }

@@ -1,91 +1,100 @@
-﻿using Library.Common.Extensions;
-using Library.Common.Models;
+﻿using Library.Common.Models;
 using Library.Common.Services;
 
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 
-var books = new InMemoryCrudService<Book>();
-var readers = new InMemoryCrudService<Reader>();
-var authors = new InMemoryCrudService<Author>();
-
-var kobzar = new Book("Кобзар", "978-966-03-0001-1", 320, 1840, 250m, 4);
-var shadows = new Book("Тіні забутих предків", "978-966-03-0002-8", 180, 1911, 180m, 2);
-var modern = new Book("Інтернат", "978-966-03-0003-5", 240, 2017, 320m, 3);
-
-books.Create(kobzar);
-books.Create(shadows);
-books.Create(modern);
-
-var reader = new Reader("Валерія", "Шкаревська", new DateTime(2005, 4, 12), "LIB-1001", "reader@example.com");
-reader.BookBorrowed += (currentReader, book) =>
-{
-    Console.WriteLine($"Подія: читач {currentReader.GetFullName()} взяв книгу \"{book.Title}\".");
-};
-
-readers.Create(reader);
-
-var author = new Author("Тарас", "Шевченко", "Україна", 1);
-authors.Create(author);
-
-var librarian = Librarian.CreateHeadLibrarian("Олена", "Коваль");
-librarian.RegisterReader(reader);
-
-Console.WriteLine("=== Лабораторна робота №1. Бібліотека ===");
-Console.WriteLine($"Створено осіб: {Person.GetCreatedPersonsCount()}");
-Console.WriteLine($"Бібліотекар: {librarian.GetFullName()}, відділ {librarian.Department}");
-Console.WriteLine($"Вік читача: {reader.GetAge()}");
-Console.WriteLine();
-
-Console.WriteLine("Книги після створення:");
-PrintBooks(books.ReadAll());
-
-var loadedBook = books.Read(kobzar.Id);
-Console.WriteLine($"Прочитано за Id: {loadedBook.GetShortInfo()}");
-Console.WriteLine($"Метод розширення: {loadedBook.FormatCatalogLine()}");
-Console.WriteLine();
-
-reader.BorrowBook(loadedBook);
-books.Update(loadedBook);
-readers.Update(reader);
-
-loadedBook.Price = 275m;
-books.Update(loadedBook);
-Console.WriteLine("Після оновлення ціни Кобзаря та видачі книги:");
-PrintBooks(books.ReadAll());
-
-books.Remove(modern);
-Console.WriteLine("Після видалення книги Інтернат:");
-PrintBooks(books.ReadAll());
-
 var dataDirectory = Path.Combine(AppContext.BaseDirectory, "data");
+Directory.CreateDirectory(dataDirectory);
 var booksFile = Path.Combine(dataDirectory, "books.json");
-books.Save(booksFile);
-Console.WriteLine($"Колекцію книг збережено у файл: {booksFile}");
 
-var restoredBooks = new InMemoryCrudService<Book>();
-restoredBooks.Load(booksFile);
-Console.WriteLine("Книги після завантаження з файлу:");
-PrintBooks(restoredBooks.ReadAll());
+var books = new ThreadSafeCrudServiceAsync<Book>(booksFile);
+
+Console.WriteLine("=== Лабораторна робота №2. Багатопотоковість, LINQ, пагінація ===");
+Console.WriteLine("Паралельне створення 1000 книг через Parallel.For...");
+
+Parallel.For(0, 1000, _ =>
+{
+    var book = Book.CreateNew();
+    books.CreateAsync(book).GetAwaiter().GetResult();
+});
+
+var allBooks = (await books.ReadAllAsync()).ToList();
+Console.WriteLine($"Створено книг: {allBooks.Count}");
+Console.WriteLine();
+
+PrintNumericStats("Ціна", allBooks.Select(book => (double)book.Price));
+PrintNumericStats("Кількість сторінок", allBooks.Select(book => (double)book.PageCount));
+PrintNumericStats("Рік видання", allBooks.Select(book => (double)book.PublicationYear));
+PrintNumericStats("Доступні примірники", allBooks.Select(book => (double)book.AvailableCopies));
+
+var firstPage = (await books.ReadAllAsync(1, 5)).ToList();
+Console.WriteLine("Перша сторінка (5 книг):");
+foreach (var book in firstPage)
+{
+    Console.WriteLine($"- {book.GetShortInfo()}");
+}
 
 Console.WriteLine();
-Console.WriteLine("Автори:");
-foreach (var item in authors.ReadAll())
+await books.SaveAsync();
+Console.WriteLine($"Колекцію збережено у файл: {booksFile}");
+
+var restored = new ThreadSafeCrudServiceAsync<Book>(booksFile);
+await restored.LoadAsync();
+Console.WriteLine($"Після завантаження з файлу книг: {restored.Count()}");
+Console.WriteLine();
+
+await DemonstrateSynchronizationPrimitivesAsync();
+
+static void PrintNumericStats(string title, IEnumerable<double> values)
 {
-    Console.WriteLine($"- {item.GetFullName()} ({item.Country}), книг: {item.PublishedBooksCount}");
+    var list = values.ToList();
+    Console.WriteLine($"{title}: min={list.Min():0.##}, max={list.Max():0.##}, avg={list.Average():0.##}");
 }
 
-Console.WriteLine("Читачі:");
-foreach (var item in readers.ReadAll())
+static async Task DemonstrateSynchronizationPrimitivesAsync()
 {
-    Console.WriteLine($"- {item.GetFullName()}, квиток {item.LibraryCardNumber}, взято книг: {item.BorrowedBooksCount}");
-}
+    Console.WriteLine("=== Примітиви синхронізації ===");
 
-static void PrintBooks(IEnumerable<Book> items)
-{
-    foreach (var book in items)
+    var lockCounter = 0;
+    var locker = new object();
+    Parallel.For(0, 1000, _ =>
     {
-        Console.WriteLine($"- {book.FormatCatalogLine()} | {book.Price:0.00} грн");
-    }
+        lock (locker)
+        {
+            lockCounter++;
+        }
+    });
+    Console.WriteLine($"lock: лічильник після 1000 паралельних збільшень = {lockCounter}");
 
-    Console.WriteLine();
+    var semaphore = new SemaphoreSlim(3, 3);
+    var concurrentWorkers = 0;
+    var maxObserved = 0;
+    var tasks = Enumerable.Range(0, 12).Select(async index =>
+    {
+        await semaphore.WaitAsync();
+        try
+        {
+            var current = Interlocked.Increment(ref concurrentWorkers);
+            Interlocked.Exchange(ref maxObserved, Math.Max(Volatile.Read(ref maxObserved), current));
+            await Task.Delay(30);
+            Interlocked.Decrement(ref concurrentWorkers);
+        }
+        finally
+        {
+            semaphore.Release();
+        }
+    });
+    await Task.WhenAll(tasks);
+    Console.WriteLine($"SemaphoreSlim: максимум одночасних задач = {maxObserved} (ліміт 3)");
+
+    using var autoResetEvent = new AutoResetEvent(false);
+    var signalReceived = false;
+    var waiter = Task.Run(() =>
+    {
+        signalReceived = autoResetEvent.WaitOne(TimeSpan.FromSeconds(2));
+    });
+    await Task.Delay(50);
+    autoResetEvent.Set();
+    await waiter;
+    Console.WriteLine($"AutoResetEvent: сигнал отримано = {signalReceived}");
 }
