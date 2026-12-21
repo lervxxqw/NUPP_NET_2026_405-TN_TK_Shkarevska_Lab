@@ -9,6 +9,7 @@ public class Book : IEntity
     public int PublicationYear { get; set; }
     public decimal Price { get; set; }
     public int AvailableCopies { get; set; }
+    public Guid AuthorId { get; set; }
 
     // конструктор
     public Book()

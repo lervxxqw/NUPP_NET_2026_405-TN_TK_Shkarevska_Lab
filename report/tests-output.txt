@@ -1,4 +1,0 @@
-﻿Test run for C:\Users\Lerrk\Desktop\net\lab2\Library.Tests\bin\Debug\net10.0\Library.Tests.dll (.NETCoreApp,Version=v10.0)
-A total of 1 test files matched the specified pattern.
-
-Passed!  - Failed:     0, Passed:     6, Skipped:     0, Total:     6, Duration: 377 ms - Library.Tests.dll (net10.0)
