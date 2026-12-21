@@ -1,0 +1,12 @@
+@model Library.Infrastructure.Models.BookModel
+@{
+    ViewData["Title"] = "Видалити книгу";
+}
+
+<h1>Видалити книгу?</h1>
+<p>@Model.Title (@Model.Isbn)</p>
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Видалити</button>
+    <a asp-action="Index">Скасувати</a>
+</form>

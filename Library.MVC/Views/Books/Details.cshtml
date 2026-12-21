@@ -1,0 +1,22 @@
+@model Library.Infrastructure.Models.BookModel
+@{
+    ViewData["Title"] = "Деталі книги";
+}
+
+<h1>@Model.Title</h1>
+<dl class="row">
+    <dt class="col-sm-3">ISBN</dt>
+    <dd class="col-sm-9">@Model.Isbn</dd>
+    <dt class="col-sm-3">Сторінки</dt>
+    <dd class="col-sm-9">@Model.PageCount</dd>
+    <dt class="col-sm-3">Рік</dt>
+    <dd class="col-sm-9">@Model.PublicationYear</dd>
+    <dt class="col-sm-3">Ціна</dt>
+    <dd class="col-sm-9">@Model.Price</dd>
+    <dt class="col-sm-3">Доступно</dt>
+    <dd class="col-sm-9">@Model.AvailableCopies</dd>
+    <dt class="col-sm-3">Автор</dt>
+    <dd class="col-sm-9">@(Model.Author is null ? "-" : $"{Model.Author.FirstName} {Model.Author.LastName}")</dd>
+</dl>
+<a asp-action="Edit" asp-route-id="@Model.Id">Редагувати</a> |
+<a asp-action="Index">Назад</a>

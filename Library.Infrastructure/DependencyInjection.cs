@@ -16,6 +16,7 @@ public static class DependencyInjection
         services.AddDbContext<LibraryContext>(options => options.UseSqlite(connectionString));
         services.AddScoped(typeof(IRepository<>), typeof(EfRepository<>));
         services.AddScoped<ICrudServiceAsync<Book>, BookCrudServiceAsync>();
+        services.AddScoped<ICrudServiceAsync<Author>, AuthorCrudServiceAsync>();
         return services;
     }
 }
