@@ -1,0 +1,48 @@
+﻿GET /api/books => 200
+[
+    {
+        "id":  "03dcf1fe-1f49-4686-9d94-558e5bc86245",
+        "title":  "Кобзар",
+        "isbn":  "978-966-03-0001-1",
+        "pageCount":  320,
+        "publicationYear":  1840,
+        "price":  260.0,
+        "availableCopies":  4,
+        "authorId":  "dcec6718-2a8a-41bc-8627-b164000ddc8c"
+    },
+    {
+        "id":  "4edebd18-13ce-440c-9774-ca4c93b0541a",
+        "title":  "Гайдамаки",
+        "isbn":  "978-966-03-0004-2",
+        "pageCount":  210,
+        "publicationYear":  1841,
+        "price":  190.0,
+        "availableCopies":  2,
+        "authorId":  "dcec6718-2a8a-41bc-8627-b164000ddc8c"
+    }
+]
+GET /api/books/{missing} => 404
+GET /api/authors => 200
+{
+    "id":  "dcec6718-2a8a-41bc-8627-b164000ddc8c",
+    "firstName":  "Тарас",
+    "lastName":  "Шевченко",
+    "country":  "Україна",
+    "publishedBooksCount":  2
+}
+POST /api/books => 201
+{"id":"3c102cd6-56db-4165-bbcf-5de328aa7a05","title":"Intermezzo","isbn":"978-966-03-0777-7","pageCount":160,"publicationYear":1908,"price":175,"availableCopies":2,"authorId":"dcec6718-2a8a-41bc-8627-b164000ddc8c"}
+PUT /api/books/{id} => 204
+GET /api/books?page=1&amount=1 => 200
+{
+    "id":  "3c102cd6-56db-4165-bbcf-5de328aa7a05",
+    "title":  "Intermezzo",
+    "isbn":  "978-966-03-0777-7",
+    "pageCount":  160,
+    "publicationYear":  1908,
+    "price":  185.0,
+    "availableCopies":  2,
+    "authorId":  "dcec6718-2a8a-41bc-8627-b164000ddc8c"
+}
+DELETE /api/books/{id} => 204
+GET deleted book => 404

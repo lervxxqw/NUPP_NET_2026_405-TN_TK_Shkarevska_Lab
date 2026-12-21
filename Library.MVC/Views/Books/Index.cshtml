@@ -1,0 +1,38 @@
+@model IEnumerable<Library.Infrastructure.Models.BookModel>
+@{
+    ViewData["Title"] = "Книги";
+}
+
+<h1>Книги</h1>
+<p>
+    <a asp-action="Create" class="btn btn-primary">Додати книгу</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Назва</th>
+            <th>ISBN</th>
+            <th>Рік</th>
+            <th>Ціна</th>
+            <th>Автор</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var book in Model)
+    {
+        <tr>
+            <td>@book.Title</td>
+            <td>@book.Isbn</td>
+            <td>@book.PublicationYear</td>
+            <td>@book.Price</td>
+            <td>@(book.Author is null ? "-" : $"{book.Author.FirstName} {book.Author.LastName}")</td>
+            <td>
+                <a asp-action="Details" asp-route-id="@book.Id">Деталі</a> |
+                <a asp-action="Edit" asp-route-id="@book.Id">Редагувати</a> |
+                <a asp-action="Delete" asp-route-id="@book.Id">Видалити</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
