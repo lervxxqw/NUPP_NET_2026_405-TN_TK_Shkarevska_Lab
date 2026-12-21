@@ -1,6 +1,7 @@
 using Library.Common.Models;
 using Library.Common.Services;
 using Library.REST.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Library.REST.Controllers;
@@ -41,6 +42,7 @@ public class BooksController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Librarian,Admin")]
     public async Task<ActionResult<BookResponse>> Create([FromBody] BookCreateRequest request)
     {
         var book = new Book(request.Title, request.Isbn, request.PageCount, request.PublicationYear, request.Price, request.AvailableCopies)
@@ -53,6 +55,7 @@ public class BooksController : ControllerBase
     }
 
     [HttpPut("{id:guid}")]
+    [Authorize(Roles = "Librarian,Admin")]
     public async Task<IActionResult> Update(Guid id, [FromBody] BookUpdateRequest request)
     {
         try
@@ -81,6 +84,7 @@ public class BooksController : ControllerBase
     }
 
     [HttpDelete("{id:guid}")]
+    [Authorize(Roles = "Librarian,Admin")]
     public async Task<IActionResult> Delete(Guid id)
     {
         try
